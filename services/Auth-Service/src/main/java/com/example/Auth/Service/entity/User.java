@@ -1,5 +1,6 @@
 package com.example.Auth.Service.entity;
 
+import com.example.Auth.Service.enums.Role;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -32,6 +33,9 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
+    @Column(name = "google_id", unique = true, length = 255)
+    private String googleId;
+
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
@@ -44,11 +48,16 @@ public class User {
     @Column(name = "is_email_verified", nullable = false)
     private Boolean emailVerified = false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 20)
+    private Role role = Role.USER;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
 
     @PrePersist
     protected void onCreate() {

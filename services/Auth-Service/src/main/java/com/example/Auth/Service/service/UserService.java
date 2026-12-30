@@ -1,8 +1,11 @@
 package com.example.Auth.Service.service;
 
 import com.example.Auth.Service.dto.RegisterUserRequest;
+import com.example.Auth.Service.dto.UpdateUserRequest;
 import com.example.Auth.Service.dto.UserResponse;
 import com.example.Auth.Service.entity.User;
+import com.example.Auth.Service.exceptions.EmailAlreadyExistsException;
+import com.example.Auth.Service.exceptions.UserNotFoundException;
 import com.example.Auth.Service.mapper.UserMapper;
 import com.example.Auth.Service.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -22,6 +25,8 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final EmailVerificationService emailVerificationService;
+
 
 
     @Transactional(readOnly = true)
@@ -37,23 +42,16 @@ public class UserService {
     public Optional<User> findById(UUID id) {
         return userRepository.findById(id);
     }
-//    private UserResponse toUserResponse(User user) {
-//        return new UserResponse(
-//                user.getId(),
-//                user.getFullName(),
-//                user.getEmail(),
-//                user.getAvatarUrl(),
-//                user.getActive(),
-//                user.getEmailVerified(),
-//                user.getCreatedAt()
-//        );
-//    }
 
     public UserResponse registerUser(RegisterUserRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new EmailAlreadyExistsException(
+                    "An account with this email already exists"
+            );
         }
+
+        System.out.println("MAIL_USERNAME=" + System.getenv("MAIL_USERNAME"));
 
         User user = new User();
 
@@ -65,8 +63,36 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
+        emailVerificationService.sendVerificationEmail(savedUser);
+
+
         return userMapper.toResponse(savedUser);
 
+    }
+
+    public UserResponse updateUser(UUID id, UpdateUserRequest request)
+    {
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        user.setFullName(request.fullName());
+        user.setAvatarUrl(request.avatarUrl());
+
+        User updatedUser  = userRepository.save(user);
+
+        return userMapper.toResponse(updatedUser );
+    }
+
+    public void deactivateAccount(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        user.setActive(false);
+
+        userRepository.save(user);
     }
 
 
