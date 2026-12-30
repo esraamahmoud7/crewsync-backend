@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.security.sasl.AuthenticationException;
 import java.time.LocalDateTime;
@@ -27,6 +28,17 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
     }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleResponseStatusException(
+            ResponseStatusException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(
+                HttpStatus.valueOf(exception.getStatusCode().value()),
+                exception.getReason(),
+                request.getRequestURI()
+        );
+    }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Map<String, String>> handleAuth(AuthenticationException ex) {
@@ -34,16 +46,31 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+//    @ExceptionHandler(EmailAlreadyExistsException.class)
+//    public ResponseEntity<ApiErrorResponse> handleEmailAlreadyExists(
+//            EmailAlreadyExistsException exception,
+//            HttpServletRequest request
+//    ) {
+//        return buildResponse(
+//                HttpStatus.CONFLICT,
+//                exception.getMessage(),
+//                request.getRequestURI()
+//        );
+//    }
+
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleEmailAlreadyExists(
-            EmailAlreadyExistsException exception,
-            HttpServletRequest request
+            EmailAlreadyExistsException ex
     ) {
-        return buildResponse(
-                HttpStatus.CONFLICT,
-                exception.getMessage(),
-                request.getRequestURI()
-        );
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ApiErrorResponse(
+                        LocalDateTime.now(),
+                        HttpStatus.CONFLICT.value(),
+                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        ex.getMessage(),
+                        null
+                ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -37,9 +37,10 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
+        System.out.println("LOGIN CONTROLLER REACHED");
+
         return ResponseEntity.ok(authService.login(request));
     }
-
 
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(
@@ -90,14 +91,14 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<Map<String, String>> resetPassword(
-            @Valid @RequestBody ResetPasswordRequest request)
-    {
+            @Valid @RequestBody ResetPasswordRequest request) {
+
         passwordResetService.resetPassword(request);
 
-        return  ResponseEntity.ok(
+        return ResponseEntity.ok(
                 Map.of(
                         "message",
-                        "Password reset email has been sent."
+                        "Password has been reset successfully."
                 )
         );
     }
