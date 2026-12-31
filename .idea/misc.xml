@@ -10,6 +10,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/services/Auth-Service/pom.xml" />
+        <option value="$PROJECT_DIR$/services/workspace-service/pom.xml" />
       </list>
     </option>
   </component>
