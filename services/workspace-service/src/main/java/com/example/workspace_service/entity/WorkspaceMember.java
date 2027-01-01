@@ -5,6 +5,8 @@ import com.example.workspace_service.enums.WorkspaceRole;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -28,31 +30,61 @@ import java.util.UUID;
 )
 @NoArgsConstructor
 public class WorkspaceMember {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(columnDefinition = "BINARY(16)")
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "workspace_id", nullable = false)
     private Workspace workspace;
 
-    @Column(name = "user_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(
+            name = "user_id",
+            nullable = false,
+            updatable = false,
+            columnDefinition = "BINARY(16)"
+    )
     private UUID userId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private WorkspaceRole role;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private MembershipStatus status;
 
-    @Column(nullable = false, updatable = false)
+    @Column(
+            name = "joined_at",
+            columnDefinition = "TIMESTAMP(6)"
+    )
     private Instant joinedAt;
+
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false,
+            columnDefinition = "TIMESTAMP(6)"
+    )
+    private Instant createdAt;
+
+    @Column(
+            name = "updated_at",
+            nullable = false,
+            columnDefinition = "TIMESTAMP(6)"
+    )
+    private Instant updatedAt;
 
     @PrePersist
     protected void onCreate() {
-        joinedAt = Instant.now();
+        Instant now = Instant.now();
+
+        createdAt = now;
+        updatedAt = now;
 
         if (role == null) {
             role = WorkspaceRole.MEMBER;
@@ -61,5 +93,15 @@ public class WorkspaceMember {
         if (status == null) {
             status = MembershipStatus.ACTIVE;
         }
+
+        if (status == MembershipStatus.ACTIVE
+                && joinedAt == null) {
+            joinedAt = now;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

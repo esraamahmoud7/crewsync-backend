@@ -48,7 +48,7 @@ public class AuthController {
 
         var result = refreshTokenService.rotateRefreshToken(request.refreshToken());
 
-        String newAccessToken = jwtService.generateToken(result.email());
+        String newAccessToken = jwtService.generateToken(result.user());
 
         return ResponseEntity.ok(
                 new TokenResponse(

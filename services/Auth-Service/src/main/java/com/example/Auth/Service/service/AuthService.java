@@ -58,7 +58,7 @@ public class AuthService {
             );
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(user);
 
         String refreshToken =
                 refreshTokenService.createRefreshToken(user, UUID.randomUUID());
@@ -134,7 +134,7 @@ public class AuthService {
         }
 
         // 7. Generate CrewSync access and refresh tokens.
-        String accessToken = jwtService.generateToken(user.getEmail());
+        String accessToken = jwtService.generateToken(user);
 
         String refreshToken =
                 refreshTokenService.createRefreshToken(user, UUID.randomUUID());

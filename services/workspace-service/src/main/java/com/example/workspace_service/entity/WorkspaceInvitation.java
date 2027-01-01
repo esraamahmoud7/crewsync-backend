@@ -10,47 +10,79 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "workspace_invitations",
-        indexes = {
-                @Index(name = "idx_invitation_email", columnList = "email")
-        }
-)
+@Table(name = "invitations")
 @Data
 @NoArgsConstructor
 public class WorkspaceInvitation {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "BINARY(16)")
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "workspace_id", nullable = false)
     private Workspace workspace;
 
+    @Column(
+            name = "invited_by",
+            nullable = false,
+            updatable = false,
+            columnDefinition = "BINARY(16)"
+    )
+    private UUID invitedBy;
+
     @Column(nullable = false, length = 255)
     private String email;
 
-    @Column(nullable = false, unique = true, length = 64)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private WorkspaceRole role;
+
+    @Column(
+            name = "token_hash",
+            nullable = false,
+            unique = true,
+            length = 255
+    )
     private String tokenHash;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private WorkspaceRole role;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private InvitationStatus status;
 
-    @Column(nullable = false, updatable = false)
-    private UUID invitedBy;
-
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt;
-
-    @Column(nullable = false)
+    @Column(
+            name = "expires_at",
+            nullable = false,
+            columnDefinition = "TIMESTAMP(6)"
+    )
     private Instant expiresAt;
 
+    @Column(
+            name = "accepted_by",
+            columnDefinition = "BINARY(16)"
+    )
+    private UUID acceptedBy;
+
+    @Column(
+            name = "accepted_at",
+            columnDefinition = "TIMESTAMP(6)"
+    )
     private Instant acceptedAt;
+
+    @Column(
+            name = "revoked_at",
+            columnDefinition = "TIMESTAMP(6)"
+    )
+    private Instant revokedAt;
+
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false,
+            columnDefinition = "TIMESTAMP(6)"
+    )
+    private Instant createdAt;
 
     @PrePersist
     protected void onCreate() {

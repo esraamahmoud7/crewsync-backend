@@ -27,7 +27,7 @@ public class RefreshTokenService {
 
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public record RefreshResult(String email, String refreshToken) {}
+    public record RefreshResult(User user, String refreshToken) {}
 
     private String generateToken() {
         byte[] bytes = new byte[32];
@@ -130,7 +130,7 @@ public class RefreshTokenService {
         );
 
         return new RefreshResult(
-                user.getEmail(),
+                user,
                 newRefreshToken
         );
 

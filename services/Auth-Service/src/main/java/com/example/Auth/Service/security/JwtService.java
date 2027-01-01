@@ -35,15 +35,15 @@ public class JwtService {
         return extractClaims(token).getSubject();
     }
 
-    public String generateToken(String email)
-    {
-        Date now = new Date();
-        Date expiry = new Date(now.getTime() + expiration);
+    public String generateToken(User user) {
 
         return Jwts.builder()
-                .subject(email)
-                .issuedAt(now)
-                .expiration(expiry)
+                .subject(user.getEmail())
+                .claim("userId", user.getId().toString())
+                .issuedAt(new Date())
+                .expiration(
+                        new Date(System.currentTimeMillis() + expiration)
+                )
                 .signWith(key)
                 .compact();
     }
