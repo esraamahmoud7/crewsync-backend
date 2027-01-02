@@ -42,4 +42,9 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
             UUID userId,
             MembershipStatus status
     );
+
+    Optional<WorkspaceMember> findByWorkspace_IdAndUserId(
+            UUID workspaceId,
+            UUID userId
+    );
 }

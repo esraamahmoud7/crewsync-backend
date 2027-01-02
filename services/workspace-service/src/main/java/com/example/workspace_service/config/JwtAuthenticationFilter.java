@@ -40,13 +40,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7); // Remove "Bearer " prefix
 
         try {
-            if(jwtService.isTokenValid(token)){
+            System.out.println("Request path: " + request.getRequestURI());
+            System.out.println("Authorization header exists: " + (authHeader != null));
 
-                // 3. Extract user details from the token
+            boolean valid = jwtService.isTokenValid(token);
+
+            System.out.println("Is JWT valid: " + valid);
+
+            if (valid) {
                 UUID userId = jwtService.extractUserId(token);
 
+                System.out.println("Extracted user ID: " + userId);
 
-                //  Create Spring Security authentication to save in the context
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 userId,
@@ -54,12 +59,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 Collections.emptyList()
                         );
 
-                // Store authentication in SecurityContext
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                System.out.println("Authentication set successfully");
             }
+
         } catch (Exception e) {
             SecurityContextHolder.clearContext();
+            e.printStackTrace();
         }
 
         // 8. Continue to the next filter
